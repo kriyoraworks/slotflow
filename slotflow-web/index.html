@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlotFlow — Executive Session & Appointment Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand" onclick="switchView('home')">
+        <span class="brand-icon">◆</span>
+        <span>Slot<span class="gold-text">Flow</span></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="home" onclick="switchView('home')">Sessions</button>
+        <button class="nav-btn hidden" id="navBookings" data-view="bookings" onclick="switchView('bookings')">My Bookings</button>
+        <button class="nav-btn hidden" id="navAdmin" data-view="admin" onclick="switchView('admin')">Admin Studio</button>
+      </nav>
+
+      <div class="nav-actions" id="navActions">
+        <button class="btn btn-outline" onclick="openAuthModal('login')">Sign In</button>
+        <button class="btn btn-gold" onclick="openAuthModal('register')">Join Now</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Hero Section (Home View) -->
+    <section id="view-home" class="view-section">
+      <div class="hero">
+        <div class="hero-badge">✦ CURATED PRIVATE APPOINTMENTS</div>
+        <h1>Reserve Your <span class="gold-text">Executive Session</span> With Precision.</h1>
+        <p class="hero-sub">
+          Seamless scheduling powered by real-time availability, instant cache delivery, and priority host access.
+        </p>
+        <div class="hero-meta">
+          <span class="mono-pill" id="cacheIndicator">CACHE: STANDBY</span>
+          <span class="mono-pill" id="apiStatus">API: CHECKING...</span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Available Slots</h2>
+        <button class="btn btn-ghost" onclick="loadSlots()">↻ Refresh</button>
+      </div>
+
+      <div id="slotsGrid" class="cards-grid">
+        <!-- Slots rendered by JS -->
+      </div>
+    </section>
+
+    <!-- My Bookings View -->
+    <section id="view-bookings" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">RESERVATION HISTORY</span>
+          <h2>My Bookings</h2>
+        </div>
+        <button class="btn btn-ghost" onclick="loadBookings()">↻ Refresh</button>
+      </div>
+      <div id="bookingsList" class="list-stack"></div>
+    </section>
+
+    <!-- Admin Panel View -->
+    <section id="view-admin" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">COMMAND CENTER</span>
+          <h2>Admin Studio</h2>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- Create Slot Form -->
+        <div class="card admin-form-card">
+          <h3>Publish New Slot</h3>
+          <form id="createSlotForm" class="form-stack">
+            <label>
+              Session Title
+              <input type="text" id="slotTitle" placeholder="e.g. 1:1 Architecture Review" required />
+            </label>
+            <label>
+              Host Name
+              <input type="text" id="slotHost" placeholder="e.g. Aarav Sharma" required />
+            </label>
+            <label>
+              Date & Time
+              <input type="datetime-local" id="slotDate" required />
+            </label>
+            <label>
+              Seat Capacity
+              <input type="number" id="slotCapacity" min="1" value="5" required />
+            </label>
+            <button type="submit" class="btn btn-gold full-width">Create Slot</button>
+          </form>
+        </div>
+
+        <!-- Manage Slots & Bookings -->
+        <div class="admin-manage-col">
+          <div class="card">
+            <h3>Active Slots Management</h3>
+            <div id="adminSlotsList" class="mini-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>All Client Bookings</h3>
+            <div id="adminBookingsList" class="mini-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal (Sign In / Register) -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+      <div class="auth-tabs">
+        <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="tabRegister" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <form id="authForm" class="form-stack">
+        <label id="nameField" class="hidden">
+          Full Name
+          <input type="text" id="authName" placeholder="Pavitra Kaushik" />
+        </label>
+        <label>
+          Email Address
+          <input type="email" id="authEmail" placeholder="you@example.com" required />
+        </label>
+        <label>
+          Password
+          <input type="password" id="authPassword" placeholder="••••••••" required />
+        </label>
+        <label id="roleField" class="hidden">
+          Account Role
+          <select id="authRole">
+            <option value="member">Member (Book Sessions)</option>
+            <option value="admin">Admin (Host & Manage)</option>
+          </select>
+        </label>
+        <button type="submit" id="authSubmitBtn" class="btn btn-gold full-width">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Booking Modal -->
+  <div id="bookingModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal('bookingModal')">✕</button>
+      <span class="eyebrow">CONFIRM RESERVATION</span>
+      <h3 id="modalSlotTitle">Session Title</h3>
+      <p id="modalSlotMeta" class="muted-text"></p>
+
+      <form id="bookingForm" class="form-stack">
+        <input type="hidden" id="modalSlotId" />
+        <label>
+          Agenda / Notes (Optional)
+          <textarea id="bookingNotes" rows="3" placeholder="Share topics or questions for the host..."></textarea>
+        </label>
+        <button type="submit" class="btn btn-gold full-width">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
