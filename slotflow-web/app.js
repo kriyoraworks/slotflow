@@ -1,4 +1,4 @@
-const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:" ? "http://localhost:4000/api" : "https://YOUR_RENDER_URL.onrender.com/api";
+const API_BASE = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1" || window.location.protocol === "file:" ? "http://localhost:4000/api" : "https://slotflow-api-2y6r.onrender.com/api";
 
 let authMode = "login";
 let currentUser = JSON.parse(localStorage.getItem("slotflow_user") || "null");
